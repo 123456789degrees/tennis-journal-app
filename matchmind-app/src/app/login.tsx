@@ -190,6 +190,9 @@ export default function LoginScreen() {
         <ThemedText type="small" style={styles.copyright}>
           © 2026 MatchMind
         </ThemedText>
+        <ThemedText type="small" style={styles.credit}>
+          Developed by Joshua Hsu
+        </ThemedText>
       </ThemedView>
       </ScrollView>
     </SafeAreaView>
@@ -209,6 +212,7 @@ const styles = StyleSheet.create({
   logoWrap: { alignItems: 'center', gap: Spacing.one, marginBottom: Spacing.two },
   tagline: { textAlign: 'center', marginBottom: Spacing.four, opacity: 0.9 },
   copyright: { textAlign: 'center', marginTop: Spacing.four, color: 'rgba(255,255,255,0.6)' },
+  credit: { textAlign: 'center', marginTop: Spacing.half, color: 'rgba(255,255,255,0.6)' },
   card: {
     borderRadius: Radius.large,
   },
