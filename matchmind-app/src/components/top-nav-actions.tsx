@@ -21,6 +21,11 @@ import { useTheme } from '@/hooks/use-theme';
 // the screen. Everything drops to icon-only past this point.
 const NARROW_BREAKPOINT = 980;
 
+// AppHeader's own vertical padding. Each link reaches out by this much above
+// and below so its hover/click area spans the full height of the green bar,
+// while the visible pill is inset back to its normal size.
+const BAR_BLEED = Spacing.two;
+
 interface NavItem {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -50,10 +55,14 @@ export function TopNavActions({ color }: { color: string }) {
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
   const targetHref = hoveredHref ?? activeHref;
 
-  const layouts = useRef<Record<string, { x: number; width: number }>>({});
+  const layouts = useRef<Record<string, { x: number; y: number; width: number; height: number }>>(
+    {}
+  );
   const positioned = useRef(false);
   const [pillX] = useState(() => new Animated.Value(0));
+  const [pillY] = useState(() => new Animated.Value(0));
   const [pillWidth] = useState(() => new Animated.Value(0));
+  const [pillHeight] = useState(() => new Animated.Value(0));
   const [pillOpacity] = useState(() => new Animated.Value(0));
 
   function movePill(href: string | null, instant = false) {
@@ -70,6 +79,16 @@ export function TopNavActions({ color }: { color: string }) {
     Animated.parallel([
       animateNumber(pillX, layout.x),
       animateNumber(pillWidth, layout.width),
+      Animated.timing(pillY, {
+        toValue: layout.y + BAR_BLEED,
+        duration: 0,
+        useNativeDriver: false,
+      }),
+      Animated.timing(pillHeight, {
+        toValue: layout.height - BAR_BLEED * 2,
+        duration: 0,
+        useNativeDriver: false,
+      }),
       Animated.timing(pillOpacity, { toValue: 1, duration: 150, useNativeDriver: false }),
     ]).start();
   }
@@ -79,31 +98,68 @@ export function TopNavActions({ color }: { color: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetHref]);
 
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function cancelLeave() {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    leaveTimer.current = null;
+  }
+  useEffect(() => cancelLeave, []);
+
   function handleLayout(href: string, e: LayoutChangeEvent) {
-    layouts.current[href] = { x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width };
+    const { x, y, width: w, height } = e.nativeEvent.layout;
+    layouts.current[href] = { x, y, width: w, height };
     if (href === targetHref) movePill(href, !positioned.current);
   }
 
   return (
     <View style={[styles.row, isNarrow && styles.rowNarrow]}>
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.pill,
-          { opacity: pillOpacity, width: pillWidth, transform: [{ translateX: pillX }] },
-        ]}
-      />
-      {ITEMS.map((item) => (
-        <NavLink
-          key={item.href}
-          item={item}
-          active={pathname === item.href}
-          color={color}
-          iconOnly={isNarrow}
-          onLayout={(e) => handleLayout(item.href, e)}
-          onHoverChange={(hovering) => setHoveredHref(hovering ? item.href : null)}
+      {/* The pill only returns to the current page once the pointer has
+          left the whole group of links (and stayed out briefly). Hovering a
+          link only ever moves the pill TO it -- nothing in between links,
+          or at their edges, can send it back.
+
+          This is a plain View with a native pointerleave, NOT a Pressable:
+          react-native-web's Pressable "contains" hover, so entering a child
+          link fires hover-out on the parent -- which was the reset bug. */}
+      <View
+        style={styles.links}
+        {...(Platform.OS === 'web'
+          ? {
+              onPointerEnter: cancelLeave,
+              onPointerLeave: () => {
+                cancelLeave();
+                leaveTimer.current = setTimeout(() => setHoveredHref(null), 200);
+              },
+            }
+          : {})}
+      >
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.pill,
+            {
+              opacity: pillOpacity,
+              width: pillWidth,
+              height: pillHeight,
+              transform: [{ translateX: pillX }, { translateY: pillY }],
+            },
+          ]}
         />
-      ))}
+        {ITEMS.map((item) => (
+          <NavLink
+            key={item.href}
+            item={item}
+            active={pathname === item.href}
+            color={color}
+            iconOnly={isNarrow}
+            onLayout={(e) => handleLayout(item.href, e)}
+            onHoverIn={() => {
+              cancelLeave();
+              setHoveredHref(item.href);
+            }}
+          />
+        ))}
+      </View>
       <LogMatchCta iconOnly={isNarrow} />
     </View>
   );
@@ -159,14 +215,14 @@ function NavLink({
   color,
   iconOnly,
   onLayout,
-  onHoverChange,
+  onHoverIn,
 }: {
   item: NavItem;
   active: boolean;
   color: string;
   iconOnly: boolean;
   onLayout: (e: LayoutChangeEvent) => void;
-  onHoverChange: (hovering: boolean) => void;
+  onHoverIn: () => void;
 }) {
   const router = useRouter();
   const [lift] = useState(() => new Animated.Value(0));
@@ -179,13 +235,10 @@ function NavLink({
     Platform.OS === 'web'
       ? {
           onHoverIn: () => {
-            onHoverChange(true);
+            onHoverIn();
             animateLift(-2);
           },
-          onHoverOut: () => {
-            onHoverChange(false);
-            animateLift(0);
-          },
+          onHoverOut: () => animateLift(0),
         }
       : {};
 
@@ -219,16 +272,28 @@ function NavLink({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, position: 'relative' },
   rowNarrow: { gap: Spacing.one },
+  // Links sit flush against each other (spacing comes from their own
+  // padding), and the pill sits inside a link's own box -- so wherever the
+  // highlight is drawn, the pointer is genuinely over that link.
+  links: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+    marginVertical: -BAR_BLEED,
+  },
   pill: {
     position: 'absolute',
-    top: -Spacing.one,
-    bottom: -Spacing.one,
+    top: 0,
     left: 0,
     borderRadius: Radius.pill,
     backgroundColor: 'rgba(255,255,255,0.18)',
     zIndex: 0,
   },
-  link: { paddingVertical: Spacing.half, paddingHorizontal: Spacing.two, zIndex: 1 },
+  link: {
+    paddingVertical: Spacing.half + Spacing.one + BAR_BLEED,
+    paddingHorizontal: Spacing.two + Spacing.half,
+    zIndex: 1,
+  },
   linkIconOnly: { paddingHorizontal: Spacing.one },
   linkInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.half },
   label: {},
