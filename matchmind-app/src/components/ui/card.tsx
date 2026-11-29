@@ -1,21 +1,20 @@
 import { useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { Animated, Platform, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 interface CardProps extends ViewProps {
   tint?: 'default' | 'accent';
-  // When true, the card lifts/enlarges slightly on hover (web) — for cards
-  // that represent one discrete, glanceable unit (a stat, a shot type),
-  // not for full informational panels.
+  // When true, the card lifts and enlarges slightly on hover (web), with a
+  // deeper shadow and a primary-colored border.
   interactive?: boolean;
 }
 
 export function Card({ style, tint = 'default', interactive = false, children, ...rest }: CardProps) {
   const theme = useTheme();
   const [hovered, setHovered] = useState(false);
-  const [scale] = useState(() => new Animated.Value(1));
+  const [progress] = useState(() => new Animated.Value(0));
 
   const backgroundColor = tint === 'accent' ? theme.backgroundSelected : theme.backgroundElement;
 
@@ -27,50 +26,53 @@ export function Card({ style, tint = 'default', interactive = false, children, .
     );
   }
 
-  function animateTo(to: number) {
-    Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 20, bounciness: 8 }).start();
+  function setHover(on: boolean) {
+    setHovered(on);
+    Animated.spring(progress, {
+      toValue: on ? 1 : 0,
+      useNativeDriver: true,
+      speed: 18,
+      bounciness: 7,
+    }).start();
   }
 
+  // One single view carries both the caller's style and the animation, so
+  // the caller's flex sizing, colors and padding all land on the box that
+  // actually moves.
+  //
+  // Native pointerenter/pointerleave rather than a Pressable's hover:
+  // react-native-web's Pressable "contains" hover, so moving onto anything
+  // pressable INSIDE the card (e.g. a zoomable screenshot) would count as
+  // leaving the card. pointerleave only fires on truly leaving it.
   const hoverProps =
     Platform.OS === 'web'
-      ? {
-          onHoverIn: () => {
-            setHovered(true);
-            animateTo(1.03);
-          },
-          onHoverOut: () => {
-            setHovered(false);
-            animateTo(1);
-          },
-        }
+      ? { onPointerEnter: () => setHover(true), onPointerLeave: () => setHover(false) }
       : {};
 
   return (
-    // The caller's `style` (e.g. flexBasis/flexGrow for a grid layout) has to
-    // land on THIS outer view — it's the actual flex child within whatever
-    // row/wrap container the caller placed it in. Putting it on the inner
-    // Pressable instead (as an earlier version of this did) left the outer
-    // wrapper unsized, so cards in the same row didn't line up — some wide,
-    // some narrow, some tall, some short, no relation to their siblings.
-    <Animated.View style={[style, { transform: [{ scale }] }]}>
-      <Pressable
-        style={[
-          styles.base,
-          styles.fill,
-          { backgroundColor, borderColor: hovered ? theme.primary : theme.border },
-          Platform.OS === 'web' && (hovered ? styles.hoverShadowWeb : styles.restShadowWeb),
-        ]}
-        {...hoverProps}
-        {...rest}
-      >
-        {children}
-      </Pressable>
+    <Animated.View
+      style={[
+        styles.base,
+        { backgroundColor, borderColor: theme.border },
+        style,
+        hovered && { borderColor: theme.primary },
+        Platform.OS === 'web' && (hovered ? styles.hoverShadowWeb : styles.restShadowWeb),
+        {
+          transform: [
+            { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+            { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] }) },
+          ],
+        },
+      ]}
+      {...hoverProps}
+      {...rest}
+    >
+      {children}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
   base: {
     borderRadius: Radius.large,
     borderWidth: 1,
@@ -90,11 +92,11 @@ const styles = StyleSheet.create({
   restShadowWeb: {
     boxShadow: '0 2px 10px rgba(14, 59, 46, 0.08)',
     transitionProperty: 'box-shadow, border-color',
-    transitionDuration: '150ms',
+    transitionDuration: '200ms',
   } as object,
   hoverShadowWeb: {
-    boxShadow: '0 10px 24px rgba(14, 59, 46, 0.18)',
+    boxShadow: '0 18px 36px rgba(14, 59, 46, 0.20)',
     transitionProperty: 'box-shadow, border-color',
-    transitionDuration: '150ms',
+    transitionDuration: '200ms',
   } as object,
 });

@@ -10,6 +10,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -45,6 +46,15 @@ const MATCHES_STAT_THRESHOLD = 50;
 export default function Index() {
   const router = useRouter();
   const theme = useTheme();
+  // Bigger type and side-by-side layouts on a laptop/desktop; phones keep
+  // the stacked, smaller sizes so nothing overflows.
+  const { width } = useWindowDimensions();
+  const wide = width >= 768;
+  // Explicit pixel size (not aspectRatio -- see beforeAfterImage below):
+  // two side by side up to 420px wide each, or one full-width per row on a
+  // phone. Height keeps the images' shared 280:337 shape.
+  const beforeAfterWidth = Math.min(420, wide ? (width - 64 - 32) / 2 : width - 64);
+  const beforeAfterSize = { width: beforeAfterWidth, height: (beforeAfterWidth * 337) / 280 };
   // null while still checking — the CTAs default to logged-out copy during
   // that brief window rather than blocking the whole page on it.
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
@@ -162,6 +172,21 @@ export default function Index() {
     },
   ];
 
+  const installSteps = [
+    {
+      icon: <Ionicons name="share-outline" size={20} color={theme.primary} />,
+      text: 'Tap the Share icon in Safari (the square with an arrow pointing up).',
+    },
+    {
+      icon: <Ionicons name="add-circle-outline" size={20} color={theme.primary} />,
+      text: 'Scroll down and tap "Add to Home Screen".',
+    },
+    {
+      icon: <Ionicons name="checkmark-circle-outline" size={20} color={theme.primary} />,
+      text: 'Tap "Add" in the top right — MatchMind now opens full-screen, just like an app.',
+    },
+  ];
+
   return (
     <>
       <Head>
@@ -206,17 +231,39 @@ export default function Index() {
             </ThemedView>
 
             <ThemedView style={styles.heroInner}>
-              <ThemedText style={[styles.heroHeadline, { color: theme.primaryText }]}>
+              <ThemedText
+                style={[
+                  styles.heroHeadline,
+                  wide && styles.heroHeadlineWide,
+                  { color: theme.primaryText },
+                ]}
+              >
                 Mind Over Match.
               </ThemedText>
-              <ThemedText style={[styles.heroTagline, { color: theme.primaryText }]}>
+              <ThemedText
+                style={[
+                  styles.heroTagline,
+                  wide && styles.heroTaglineWide,
+                  { color: theme.primaryText },
+                ]}
+              >
                 Turn every tennis match into a smarter{' '}
-                <ThemedText style={[styles.heroTaglineAccent, { color: theme.accent }]}>
+                <ThemedText
+                  style={[
+                    styles.heroTaglineAccent,
+                    wide && styles.heroTaglineAccentWide,
+                    { color: theme.accent },
+                  ]}
+                >
                   practice plan.
                 </ThemedText>
               </ThemedText>
               <ThemedText
-                style={[styles.heroSubhead, { color: theme.primaryText }]}
+                style={[
+                  styles.heroSubhead,
+                  wide && styles.heroSubheadWide,
+                  { color: theme.primaryText },
+                ]}
               >
                 MatchMind helps tennis players record their matches, understand
                 their performance, and use AI-powered insights to discover
@@ -263,14 +310,14 @@ export default function Index() {
             <ThemedView style={styles.statsRow}>
               <ThemedView style={styles.statItem}>
                 <ThemedText
-                  style={[styles.statNumber, { color: theme.primary }]}
+                  style={[styles.statNumber, wide && styles.statNumberWide, { color: theme.primary }]}
                 >
                   {animatedEarlyUsers.toLocaleString()}+
                 </ThemedText>
                 <ThemedText
                   type="small"
                   themeColor="textSecondary"
-                  style={styles.statLabel}
+                  style={[styles.statLabel, wide && styles.statLabelWide]}
                 >
                   players using this
                 </ThemedText>
@@ -281,14 +328,14 @@ export default function Index() {
               {matchCount >= MATCHES_STAT_THRESHOLD ? (
                 <ThemedView style={styles.statItem}>
                   <ThemedText
-                    style={[styles.statNumber, { color: theme.primary }]}
+                    style={[styles.statNumber, wide && styles.statNumberWide, { color: theme.primary }]}
                   >
                     {animatedMatches.toLocaleString()}
                   </ThemedText>
                   <ThemedText
                     type="small"
                     themeColor="textSecondary"
-                    style={styles.statLabel}
+                    style={[styles.statLabel, wide && styles.statLabelWide]}
                   >
                     matches logged so far
                   </ThemedText>
@@ -297,12 +344,13 @@ export default function Index() {
             </ThemedView>
           </ThemedView>
 
-          {/* My Story */}
+          {/* My Story + Meet the developer */}
           <ThemedView
             style={[styles.band, { backgroundColor: theme.background }]}
           >
-            <ThemedView style={styles.storyInner}>
-              <ThemedText type="title" style={styles.sectionTitle}>
+            <ThemedView style={[styles.storyInner, styles.storyRow]}>
+            <ThemedView style={styles.storyText}>
+              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
                 My Story
               </ThemedText>
 
@@ -337,6 +385,48 @@ export default function Index() {
                 Your match. Your data. Your next improvement.
               </ThemedText>
             </ThemedView>
+
+            <Card
+              interactive
+              style={[
+                styles.devCard,
+                { backgroundColor: theme.primary, borderColor: theme.primary },
+              ]}
+            >
+              <ThemedView style={[styles.devAvatar, { backgroundColor: theme.accent }]}>
+                <Ionicons name="tennisball" size={34} color={theme.primary} />
+              </ThemedView>
+              <ThemedText
+                type="smallBold"
+                style={[styles.devEyebrow, { color: theme.accent }]}
+              >
+                MEET THE DEVELOPER
+              </ThemedText>
+              <ThemedText style={[styles.devName, { color: theme.primaryText }]}>
+                Joshua Hsu
+              </ThemedText>
+              <ThemedText style={[styles.devRole, { color: theme.primaryText }]}>
+                Student developer · Tennis player
+              </ThemedText>
+              <ThemedText style={[styles.devBio, { color: theme.primaryText }]}>
+                I&apos;m a student who loves building software and playing competitive
+                tennis. MatchMind is the tool I wished I had after my own matches —
+                designed, coded, and tested on court by me.
+              </ThemedText>
+              <ThemedView style={styles.devTags}>
+                {['Student', 'Developer', 'USTA player'].map((tag) => (
+                  <ThemedView
+                    key={tag}
+                    style={[styles.devTag, { borderColor: 'rgba(255,255,255,0.35)' }]}
+                  >
+                    <ThemedText type="small" style={{ color: theme.primaryText }}>
+                      {tag}
+                    </ThemedText>
+                  </ThemedView>
+                ))}
+              </ThemedView>
+            </Card>
+            </ThemedView>
           </ThemedView>
 
           {/* Before / After */}
@@ -344,7 +434,7 @@ export default function Index() {
             style={[styles.band, { backgroundColor: theme.backgroundSelected }]}
           >
             <ThemedView style={styles.howInner}>
-              <ThemedText type="title" style={styles.sectionTitle}>
+              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
                 From notebook to insight
               </ThemedText>
               <ThemedText style={styles.storyPara}>
@@ -362,7 +452,7 @@ export default function Index() {
                   </ThemedText>
                   <Image
                     source={require('../../assets/images/journal-before.jpg')}
-                    style={[styles.beforeAfterImage, { borderColor: theme.border }]}
+                    style={[styles.beforeAfterImage, beforeAfterSize, { borderColor: theme.border }]}
                     resizeMode="contain"
                   />
                 </ThemedView>
@@ -376,7 +466,7 @@ export default function Index() {
                   </ThemedText>
                   <Image
                     source={require('../../assets/images/journal-after.png')}
-                    style={[styles.beforeAfterImage, { borderColor: theme.border }]}
+                    style={[styles.beforeAfterImage, beforeAfterSize, { borderColor: theme.border }]}
                     resizeMode="contain"
                   />
                 </ThemedView>
@@ -387,12 +477,13 @@ export default function Index() {
           {/* How it works */}
           <ThemedView style={[styles.band, { backgroundColor: theme.background }]}>
             <ThemedView style={styles.howInner}>
-              <ThemedText type="title" style={styles.sectionTitle}>
+              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
                 How it works
               </ThemedText>
               <ThemedView style={styles.stepsRow}>
                 {steps.map((step, i) => (
                   <Card
+                    interactive
                     key={step.title}
                     style={[
                       styles.howStepCard,
@@ -407,8 +498,8 @@ export default function Index() {
                       </ThemedView>
                       {step.icon}
                     </ThemedView>
-                    <ThemedText type="smallBold">{step.title}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText style={styles.cardTitle}>{step.title}</ThemedText>
+                    <ThemedText themeColor="textSecondary" style={styles.cardBody}>
                       {step.body}
                     </ThemedText>
                     <ZoomableImage
@@ -426,12 +517,13 @@ export default function Index() {
             style={[styles.band, { backgroundColor: theme.backgroundSelected }]}
           >
             <ThemedView style={styles.howInner}>
-              <ThemedText type="title" style={styles.sectionTitle}>
+              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
                 Solutions
               </ThemedText>
               <ThemedView style={styles.stepsRow}>
                 {solutions.map((solution) => (
                   <Card
+                    interactive
                     key={solution.title}
                     style={[
                       styles.stepCard,
@@ -444,13 +536,42 @@ export default function Index() {
                     <ThemedView style={styles.cardHeaderRow}>
                       {solution.icon}
                     </ThemedView>
-                    <ThemedText type="smallBold">{solution.title}</ThemedText>
-                    <ThemedText type="small" themeColor="textSecondary">
+                    <ThemedText style={styles.cardTitle}>{solution.title}</ThemedText>
+                    <ThemedText themeColor="textSecondary" style={styles.cardBody}>
                       {solution.body}
                     </ThemedText>
                   </Card>
                 ))}
               </ThemedView>
+            </ThemedView>
+          </ThemedView>
+
+          {/* Install as an app */}
+          <ThemedView style={[styles.band, { backgroundColor: theme.background }]}>
+            <ThemedView style={styles.storyInner}>
+              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
+                Add it to your home screen
+              </ThemedText>
+              <ThemedText style={styles.storyPara}>
+                On iPhone, MatchMind can sit right on your home screen like a real app — no App
+                Store needed.
+              </ThemedText>
+              <Card style={styles.installCard}>
+                {installSteps.map((step, i) => (
+                  <ThemedView
+                    key={step.text}
+                    style={[styles.installRow, i > 0 && styles.installRowSpacing]}
+                  >
+                    <ThemedView style={[styles.stepNumber, { backgroundColor: theme.primary }]}>
+                      <ThemedText style={[styles.stepNumberText, { color: theme.primaryText }]}>
+                        {i + 1}
+                      </ThemedText>
+                    </ThemedView>
+                    {step.icon}
+                    <ThemedText style={styles.installText}>{step.text}</ThemedText>
+                  </ThemedView>
+                ))}
+              </Card>
             </ThemedView>
           </ThemedView>
 
@@ -462,10 +583,14 @@ export default function Index() {
               { backgroundColor: theme.primary },
             ]}
           >
-            <ThemedView style={styles.storyInner}>
+            <ThemedView style={[styles.storyInner, styles.finalCtaInner]}>
               <ThemedText
                 type="title"
-                style={[styles.finalCtaHeadline, { color: theme.primaryText }]}
+                style={[
+                  styles.finalCtaHeadline,
+                  wide && styles.finalCtaHeadlineWide,
+                  { color: theme.primaryText },
+                ]}
               >
                 {isLoggedIn
                   ? 'Ready to log your next match?'
@@ -479,14 +604,13 @@ export default function Index() {
                 iconPosition="right"
                 variant="accent"
                 size="large"
-                fullWidth
                 onPress={isLoggedIn ? goToApp : goToSignup}
               />
             </ThemedView>
           </ThemedView>
 
           <ThemedView style={{ backgroundColor: theme.background }}>
-            <Copyright />
+            <Copyright showCredit />
           </ThemedView>
         </ScrollView>
       </SafeAreaView>
@@ -497,7 +621,7 @@ export default function Index() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   band: { width: '100%', alignItems: 'center' },
-  heroBand: { paddingBottom: Spacing.five },
+  heroBand: { paddingBottom: Spacing.six },
   topNav: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -520,7 +644,7 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignItems: 'center',
     paddingHorizontal: Spacing.four,
-    gap: Spacing.three,
+    gap: Spacing.four,
   },
   // The one "cool font" moment in the hero — Instrument Serif Italic, the
   // same accent face used for "practice plan." below, just bigger and as
@@ -528,27 +652,31 @@ const styles = StyleSheet.create({
   heroHeadline: {
     textAlign: 'center',
     fontFamily: BrandFonts.serifItalic,
-    fontSize: 48,
-    lineHeight: 54,
+    fontSize: 52,
+    lineHeight: 58,
   },
+  heroHeadlineWide: { fontSize: 88, lineHeight: 96 },
   heroTagline: {
     textAlign: 'center',
     fontFamily: BrandFonts.bodyBold,
-    fontSize: 19,
-    lineHeight: 26,
-    maxWidth: 480,
+    fontSize: 21,
+    lineHeight: 29,
+    maxWidth: 720,
   },
+  heroTaglineWide: { fontSize: 30, lineHeight: 40, maxWidth: 900 },
   heroTaglineAccent: {
     fontFamily: BrandFonts.serifItalic,
-    fontSize: 22,
+    fontSize: 24,
   },
+  heroTaglineAccentWide: { fontSize: 36 },
   heroSubhead: {
     textAlign: 'center',
-    fontSize: 17,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 27,
     opacity: 0.95,
-    maxWidth: 480,
+    maxWidth: 680,
   },
+  heroSubheadWide: { fontSize: 21, lineHeight: 32 },
   heroButtons: {
     alignItems: 'center',
     gap: Spacing.two,
@@ -568,10 +696,12 @@ const styles = StyleSheet.create({
   statItem: { alignItems: 'center', minWidth: 160, gap: Spacing.one },
   statNumber: {
     fontFamily: BrandFonts.displayExtraBold,
-    fontSize: 44,
-    lineHeight: 50,
+    fontSize: 48,
+    lineHeight: 54,
   },
+  statNumberWide: { fontSize: 76, lineHeight: 84 },
   statLabel: { textAlign: 'center' },
+  statLabelWide: { fontSize: 19, lineHeight: 26 },
   // My Story, Before/After, Solutions and the Final CTA all share this same
   // container (width + padding) so their left edges and heading positions
   // line up with each other when scrolling down the page.
@@ -582,14 +712,52 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.five,
     gap: 18,
   },
-  sectionTitle: { fontSize: 26, lineHeight: 32 },
-  storyPara: { fontSize: 16, lineHeight: 25, maxWidth: 640 },
+  sectionTitle: { fontSize: 30, lineHeight: 36 },
+  sectionTitleWide: { fontSize: 44, lineHeight: 52 },
+  storyPara: { fontSize: 18, lineHeight: 29, maxWidth: 760 },
   storyQuote: {
     fontFamily: BrandFonts.serifItalic,
-    fontSize: 19,
-    lineHeight: 27,
+    fontSize: 24,
+    lineHeight: 32,
   },
-  storyEmphasis: { fontSize: 16 },
+  storyEmphasis: { fontSize: 19 },
+  // Story text on the left, "Meet the developer" card on the right; wraps
+  // to stacked on narrow screens.
+  storyRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.five,
+  },
+  storyText: { flexGrow: 3, flexShrink: 1, flexBasis: 420, gap: 18 },
+  devCard: {
+    flexGrow: 2,
+    flexShrink: 1,
+    flexBasis: 320,
+    padding: Spacing.four,
+    gap: Spacing.two,
+  },
+  devAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.one,
+  },
+  devEyebrow: { letterSpacing: 1.5, fontSize: 13 },
+  devName: { fontFamily: BrandFonts.displayExtraBold, fontSize: 32, lineHeight: 38 },
+  devRole: { fontFamily: BrandFonts.bodyBold, fontSize: 17, opacity: 0.9 },
+  devBio: { fontSize: 17, lineHeight: 26, opacity: 0.92 },
+  devTags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one, marginTop: Spacing.one },
+  devTag: {
+    borderWidth: 1,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+  },
+  cardTitle: { fontFamily: BrandFonts.bodyBold, fontSize: 20, lineHeight: 27 },
+  cardBody: { fontSize: 17, lineHeight: 26 },
   howInner: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -611,14 +779,14 @@ const styles = StyleSheet.create({
   // aspect ratio (see assets/images/journal-before.jpg, journal-after.png),
   // so both boxes below are deliberately the exact same size.
   beforeAfterImage: {
-    width: 280,
-    height: 337,
     borderRadius: Radius.large,
     borderWidth: 1,
   },
   stepsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
-  stepCard: { flexGrow: 1, flexBasis: 220, maxWidth: 300 },
-  howStepCard: { flexGrow: 1, flexBasis: 280, maxWidth: 340 },
+  // No maxWidth: cards grow to fill the whole row instead of leaving a gap
+  // on the right.
+  stepCard: { flexGrow: 1, flexBasis: 220, gap: Spacing.one, padding: Spacing.four },
+  howStepCard: { flexGrow: 1, flexBasis: 280, gap: Spacing.one },
   stepNumberRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -638,12 +806,18 @@ const styles = StyleSheet.create({
     borderRadius: Radius.medium,
     marginTop: Spacing.two,
   },
+  installCard: { marginTop: Spacing.two },
+  installRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  installRowSpacing: { marginTop: Spacing.three },
+  installText: { flex: 1, fontSize: 18, lineHeight: 26 },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center' },
-  finalCtaBand: { paddingTop: Spacing.five, paddingBottom: Spacing.four },
+  finalCtaBand: { paddingTop: Spacing.five, paddingBottom: Spacing.five },
+  finalCtaInner: { alignItems: 'center' },
   finalCtaHeadline: {
     textAlign: 'center',
-    fontSize: 26,
-    lineHeight: 32,
-    marginBottom: Spacing.one,
+    fontSize: 30,
+    lineHeight: 36,
+    marginBottom: Spacing.two,
   },
+  finalCtaHeadlineWide: { fontSize: 48, lineHeight: 56 },
 });
