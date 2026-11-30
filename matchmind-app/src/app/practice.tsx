@@ -241,7 +241,7 @@ export default function PracticeScreen() {
                     <ThemedView style={styles.cardHeaderRow}>
                       <Ionicons name="bulb-outline" size={18} color={theme.primary} />
                       <ThemedText type="smallBold" style={{ color: theme.primary }}>
-                        Try this in your next match
+                        Game plan for your next match
                       </ThemedText>
                     </ThemedView>
                     <ThemedText style={styles.patternText}>{insight.matchTip}</ThemedText>

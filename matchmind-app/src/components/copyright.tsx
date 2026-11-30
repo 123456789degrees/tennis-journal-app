@@ -14,7 +14,7 @@ export function Copyright({ showCredit = false }: { showCredit?: boolean }) {
       </ThemedText>
       {showCredit && (
         <ThemedText type="small" themeColor="textSecondary" style={styles.text}>
-          Developed by Joshua Hsu — a student developer who also loves to play tennis 🎾
+          Developed by Joshua Hsu — junior tennis player and student developer 🎾
         </ThemedText>
       )}
     </View>

@@ -103,7 +103,7 @@ Write a short, concrete "how to beat them" tip (3-5 sentences) that blends these
 2. Specific things actually observed about THIS opponent in the notes above — weight recent matches more heavily than old ones, and if the notes show they've improved or gotten worse at something over time, say so explicitly (e.g. "their backhand looked shaky early on but has gotten more reliable recently")
 3. The player's own game, if given above — tailor the advice to how THIS player specifically should execute it${matchupInstruction}
 
-If a specific note contradicts or sharpens the general playstyle strategy (e.g. a "Pusher / moonballer" whose notes say their backhand is actually a real weapon), favor what's actually been observed over the generic assumption. Give real, actionable tennis tactics — actual shot selection, court positioning, and point construction — not vague encouragement. Synthesize everything into one cohesive game plan rather than listing the strategy and the notes separately.`;
+If a specific note contradicts or sharpens the general playstyle strategy (e.g. a "Pusher / moonballer" whose notes say their backhand is actually a real weapon), favor what's actually been observed over the generic assumption. Give real, actionable tennis tactics — actual shot selection, court positioning, and point construction — not vague encouragement, and NOT stroke-technique coaching (grips, swing path, toss, footwork mechanics) — it's a game plan for what to do, not how to hit. Synthesize everything into one cohesive game plan rather than listing the strategy and the notes separately.`;
 
   try {
     const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {

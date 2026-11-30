@@ -344,88 +344,128 @@ export default function Index() {
             </ThemedView>
           </ThemedView>
 
-          {/* My Story + Meet the developer */}
+          {/* My Story */}
           <ThemedView
             style={[styles.band, { backgroundColor: theme.background }]}
           >
             <ThemedView style={[styles.storyInner, styles.storyRow]}>
-            <ThemedView style={styles.storyText}>
-              <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
-                My Story
-              </ThemedText>
+              <ThemedView style={styles.storyText}>
+                <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
+                  My Story
+                </ThemedText>
 
-              <ThemedText style={styles.storyPara}>
-                My mom used to make me write in a tennis journal after every
-                match. I felt tired and unmotivated — the last thing I wanted to
-                do right after playing was sit down and write about it. And even
-                when I did, no one actually analyzed the match: it just sat in a
-                notebook, easy to forget, with no way to go back and review it
-                later.
-              </ThemedText>
+                <ThemedText style={styles.storyPara}>
+                  My mom used to make me write in a tennis journal after every
+                  match. I felt tired and unmotivated — the last thing I wanted to
+                  do right after playing was sit down and write about it. And even
+                  when I did, no one actually analyzed the match: it just sat in a
+                  notebook, easy to forget, with no way to go back and review it
+                  later.
+                </ThemedText>
 
-              <ThemedText style={styles.storyPara}>
-                So I built MatchMind.
-              </ThemedText>
+                <ThemedText style={styles.storyPara}>
+                  So I built MatchMind.
+                </ThemedText>
+              </ThemedView>
 
-              <ThemedText
+              <Card
+                interactive
                 style={[
-                  styles.storyPara,
-                  styles.storyQuote,
-                  { color: theme.textSecondary },
+                  styles.quoteCard,
+                  { backgroundColor: theme.backgroundSelected, borderColor: theme.backgroundSelected },
                 ]}
               >
-                For tennis players who want to actually improve their matches —
-                not just log a score and move on.
-              </ThemedText>
-
-              <ThemedText
-                type="smallBold"
-                style={[styles.storyPara, styles.storyEmphasis]}
-              >
-                Your match. Your data. Your next improvement.
-              </ThemedText>
+                <Ionicons name="chatbox-ellipses-outline" size={30} color={theme.primary} />
+                <ThemedText style={[styles.quoteText, { color: theme.primary }]}>
+                  For tennis players who want to actually improve their matches —
+                  not just log a score and move on.
+                </ThemedText>
+                <ThemedText type="smallBold" style={styles.storyEmphasis}>
+                  Your match. Your data. Your next improvement.
+                </ThemedText>
+              </Card>
             </ThemedView>
+          </ThemedView>
 
-            <Card
-              interactive
-              style={[
-                styles.devCard,
-                { backgroundColor: theme.primary, borderColor: theme.primary },
-              ]}
-            >
-              <ThemedView style={[styles.devAvatar, { backgroundColor: theme.accent }]}>
-                <Ionicons name="tennisball" size={34} color={theme.primary} />
+          {/* From Tennis Player to Student Developer */}
+          <ThemedView style={[styles.band, { backgroundColor: theme.primary }]}>
+            <ThemedView style={[styles.storyInner, styles.devSection]}>
+              <ThemedView style={styles.devIntro}>
+                <ThemedView style={[styles.devAvatar, { backgroundColor: theme.accent }]}>
+                  <Ionicons name="tennisball" size={44} color={theme.primary} />
+                </ThemedView>
+                <ThemedText
+                  type="smallBold"
+                  style={[styles.devEyebrow, { color: theme.accent }]}
+                >
+                  JOSHUA HSU · THE DEVELOPER
+                </ThemedText>
+                <ThemedText
+                  style={[styles.devName, wide && styles.devNameWide, { color: theme.primaryText }]}
+                >
+                  From Tennis Player to Student Developer
+                </ThemedText>
+                <ThemedText style={[styles.devBio, { color: theme.primaryText }]}>
+                  I started MatchMind because I wanted to solve a problem I
+                  experienced myself as a junior competitive tennis player. What
+                  began as an idea to make match journaling easier became an
+                  opportunity to explore software development, artificial
+                  intelligence, and sports analytics.
+                </ThemedText>
+                <ThemedText style={[styles.devBio, { color: theme.primaryText }]}>
+                  Through this project, I learned how to turn a real-world problem
+                  into a working technology product. I designed and developed
+                  MatchMind, experimented with AI-assisted development, and brought
+                  the application from an idea to a published website.
+                </ThemedText>
+                <ThemedText
+                  style={[styles.devBio, styles.devGoal, { color: theme.accent }]}
+                >
+                  My goal is to help junior players learn from every match,
+                  understand their opponents better, and make their practice more
+                  meaningful.
+                </ThemedText>
               </ThemedView>
-              <ThemedText
-                type="smallBold"
-                style={[styles.devEyebrow, { color: theme.accent }]}
-              >
-                MEET THE DEVELOPER
-              </ThemedText>
-              <ThemedText style={[styles.devName, { color: theme.primaryText }]}>
-                Joshua Hsu
-              </ThemedText>
-              <ThemedText style={[styles.devRole, { color: theme.primaryText }]}>
-                Student developer · Tennis player
-              </ThemedText>
-              <ThemedText style={[styles.devBio, { color: theme.primaryText }]}>
-                I&apos;m a student who loves building software and playing competitive
-                tennis. MatchMind is the tool I wished I had after my own matches —
-                designed, coded, and tested on court by me.
-              </ThemedText>
-              <ThemedView style={styles.devTags}>
-                {['Student', 'Developer', 'USTA player'].map((tag) => (
-                  <ThemedView
-                    key={tag}
-                    style={[styles.devTag, { borderColor: 'rgba(255,255,255,0.35)' }]}
+
+              <ThemedView style={styles.devFacts}>
+                {[
+                  {
+                    icon: 'tennisball-outline' as const,
+                    title: 'Tennis experience',
+                    body: 'Built by a junior competitive player, around the problems that come up after real matches.',
+                  },
+                  {
+                    icon: 'code-slash-outline' as const,
+                    title: 'Computer science & technology',
+                    body: 'Software development, AI, and sports analytics — learned by building a real product.',
+                  },
+                  {
+                    icon: 'bulb-outline' as const,
+                    title: 'Entrepreneurship & problem-solving',
+                    body: 'Taken from a personal frustration to an idea to a published website that players use.',
+                  },
+                ].map((fact) => (
+                  <Card
+                    key={fact.title}
+                    interactive
+                    style={[
+                      styles.devFactCard,
+                      {
+                        backgroundColor: 'rgba(255,255,255,0.08)',
+                        borderColor: 'rgba(255,255,255,0.18)',
+                      },
+                    ]}
                   >
-                    <ThemedText type="small" style={{ color: theme.primaryText }}>
-                      {tag}
+                    <Ionicons name={fact.icon} size={26} color={theme.accent} />
+                    <ThemedText style={[styles.cardTitle, { color: theme.primaryText }]}>
+                      {fact.title}
                     </ThemedText>
-                  </ThemedView>
+                    <ThemedText style={[styles.cardBody, { color: theme.primaryText, opacity: 0.85 }]}>
+                      {fact.body}
+                    </ThemedText>
+                  </Card>
                 ))}
               </ThemedView>
-            </Card>
             </ThemedView>
           </ThemedView>
 
@@ -512,9 +552,92 @@ export default function Index() {
             </ThemedView>
           </ThemedView>
 
-          {/* Solutions */}
+          {/* Sample Match Insight — fictional, clearly labeled demo */}
           <ThemedView
             style={[styles.band, { backgroundColor: theme.backgroundSelected }]}
+          >
+            <ThemedView style={styles.howInner}>
+              <ThemedView style={styles.sampleHeader}>
+                <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
+                  Sample Match Insight
+                </ThemedText>
+                <ThemedView style={[styles.sampleBadge, { borderColor: theme.primary }]}>
+                  <Ionicons name="flask-outline" size={16} color={theme.primary} />
+                  <ThemedText type="smallBold" style={{ color: theme.primary }}>
+                    Illustrative example
+                  </ThemedText>
+                </ThemedView>
+              </ThemedView>
+              <ThemedText style={styles.storyPara}>
+                A fictional demonstration of the kind of insight MatchMind gives you
+                from your own match history. Not a real player or real data.
+              </ThemedText>
+
+              <Card
+                interactive
+                style={[
+                  styles.sampleCard,
+                  { backgroundColor: theme.background, borderColor: theme.border },
+                ]}
+              >
+                <ThemedView style={[styles.sampleTop, { borderColor: theme.border }]}>
+                  <ThemedView style={[styles.sampleAvatar, { backgroundColor: theme.primary }]}>
+                    <ThemedText style={[styles.sampleAvatarText, { color: theme.primaryText }]}>
+                      A
+                    </ThemedText>
+                  </ThemedView>
+                  <ThemedView style={{ flex: 1 }}>
+                    <ThemedText style={styles.cardTitle}>Opponent: Player A</ThemedText>
+                    <ThemedText themeColor="textSecondary" style={styles.cardBody}>
+                      Based on previous match history
+                    </ThemedText>
+                  </ThemedView>
+                </ThemedView>
+
+                <ThemedView style={styles.sampleColumns}>
+                  {[
+                    {
+                      icon: 'eye-outline' as const,
+                      title: 'Observed pattern',
+                      items: [
+                        'Opponent consistently returns deep cross-court shots.',
+                        'Player struggles when rallies become extended.',
+                      ],
+                    },
+                    {
+                      icon: 'sparkles-outline' as const,
+                      title: 'Suggested practice focus',
+                      items: [
+                        'Improve patience during baseline rallies.',
+                        'Practice constructing points before attempting winners.',
+                        'Review movement and shot selection under pressure.',
+                      ],
+                    },
+                  ].map((col) => (
+                    <ThemedView key={col.title} style={styles.sampleColumn}>
+                      <ThemedView style={styles.cardHeaderRow}>
+                        <Ionicons name={col.icon} size={22} color={theme.primary} />
+                        <ThemedText style={[styles.cardTitle, { color: theme.primary, marginLeft: Spacing.one }]}>
+                          {col.title}
+                        </ThemedText>
+                      </ThemedView>
+                      {col.items.map((item) => (
+                        <ThemedView key={item} style={styles.sampleItem}>
+                          <ThemedView style={[styles.sampleDot, { backgroundColor: theme.primary }]} />
+                          <ThemedText style={[styles.cardBody, { flex: 1 }]}>{item}</ThemedText>
+                        </ThemedView>
+                      ))}
+                    </ThemedView>
+                  ))}
+                </ThemedView>
+              </Card>
+            </ThemedView>
+          </ThemedView>
+
+
+          {/* Solutions */}
+          <ThemedView
+            style={[styles.band, { backgroundColor: theme.background }]}
           >
             <ThemedView style={styles.howInner}>
               <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
@@ -528,8 +651,8 @@ export default function Index() {
                     style={[
                       styles.stepCard,
                       {
-                        backgroundColor: theme.background,
-                        borderColor: theme.background,
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.border,
                       },
                     ]}
                   >
@@ -547,7 +670,7 @@ export default function Index() {
           </ThemedView>
 
           {/* Install as an app */}
-          <ThemedView style={[styles.band, { backgroundColor: theme.background }]}>
+          <ThemedView style={[styles.band, { backgroundColor: theme.backgroundSelected }]}>
             <ThemedView style={styles.storyInner}>
               <ThemedText type="title" style={[styles.sectionTitle, wide && styles.sectionTitleWide]}>
                 Add it to your home screen
@@ -715,14 +838,9 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 30, lineHeight: 36 },
   sectionTitleWide: { fontSize: 44, lineHeight: 52 },
   storyPara: { fontSize: 18, lineHeight: 29, maxWidth: 760 },
-  storyQuote: {
-    fontFamily: BrandFonts.serifItalic,
-    fontSize: 24,
-    lineHeight: 32,
-  },
   storyEmphasis: { fontSize: 19 },
-  // Story text on the left, "Meet the developer" card on the right; wraps
-  // to stacked on narrow screens.
+  // Story text on the left, quote card on the right; wraps to stacked on
+  // narrow screens.
   storyRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -730,32 +848,79 @@ const styles = StyleSheet.create({
     gap: Spacing.five,
   },
   storyText: { flexGrow: 3, flexShrink: 1, flexBasis: 420, gap: 18 },
-  devCard: {
+  quoteCard: {
     flexGrow: 2,
     flexShrink: 1,
     flexBasis: 320,
     padding: Spacing.four,
-    gap: Spacing.two,
+    gap: Spacing.three,
   },
+  quoteText: {
+    fontFamily: BrandFonts.serifItalic,
+    fontSize: 28,
+    lineHeight: 36,
+  },
+  // Intro on the left, three fact cards on the right; stacks on phones.
+  devSection: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.five,
+    paddingVertical: Spacing.six,
+  },
+  devIntro: { flexGrow: 1, flexShrink: 1, flexBasis: 380, gap: Spacing.two },
+  devFacts: { flexGrow: 1, flexShrink: 1, flexBasis: 380, gap: Spacing.three },
+  devFactCard: { padding: Spacing.three, gap: Spacing.one },
   devAvatar: {
-    width: 64,
-    height: 64,
+    width: 84,
+    height: 84,
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.one,
   },
   devEyebrow: { letterSpacing: 1.5, fontSize: 13 },
-  devName: { fontFamily: BrandFonts.displayExtraBold, fontSize: 32, lineHeight: 38 },
-  devRole: { fontFamily: BrandFonts.bodyBold, fontSize: 17, opacity: 0.9 },
-  devBio: { fontSize: 17, lineHeight: 26, opacity: 0.92 },
-  devTags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one, marginTop: Spacing.one },
-  devTag: {
-    borderWidth: 1,
+  devName: { fontFamily: BrandFonts.displayExtraBold, fontSize: 36, lineHeight: 42 },
+  devNameWide: { fontSize: 46, lineHeight: 54 },
+  devGoal: { fontFamily: BrandFonts.bodyBold, opacity: 1 },
+  sampleHeader: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  sampleBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.half,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.half,
   },
+  sampleCard: { padding: Spacing.four, gap: Spacing.three, marginTop: Spacing.two },
+  sampleTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingBottom: Spacing.three,
+    borderBottomWidth: 1,
+  },
+  sampleAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sampleAvatarText: { fontFamily: BrandFonts.displayExtraBold, fontSize: 22 },
+  sampleColumns: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.five },
+  sampleColumn: { flexGrow: 1, flexShrink: 1, flexBasis: 320, gap: Spacing.two },
+  sampleItem: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  sampleDot: { width: 8, height: 8, borderRadius: 4, marginTop: 9 },
+  devRole: { fontFamily: BrandFonts.bodyBold, fontSize: 19, opacity: 0.9 },
+  devBio: { fontSize: 18, lineHeight: 29, opacity: 0.92, maxWidth: 560 },
   cardTitle: { fontFamily: BrandFonts.bodyBold, fontSize: 20, lineHeight: 27 },
   cardBody: { fontSize: 17, lineHeight: 26 },
   howInner: {
