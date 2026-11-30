@@ -249,14 +249,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Reserves a strip at the top (close button) and a taller one at the
+  // bottom (zoom buttons) so the image fits in the space between them and
+  // never sits on top of the controls, whatever the window height.
   imageWrap: {
     width: '100%',
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    paddingTop: 80,
+    paddingBottom: 110,
   },
-  fullImage: { width: '92%', height: '80%' },
+  fullImage: { width: '92%', height: '100%' },
   closeButton: {
     position: 'absolute',
     top: 24,
@@ -267,7 +272,7 @@ const styles = StyleSheet.create({
   },
   zoomControls: {
     position: 'absolute',
-    bottom: 32,
+    bottom: 28,
     flexDirection: 'row',
     gap: 12,
   },
