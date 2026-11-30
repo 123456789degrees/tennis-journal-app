@@ -391,17 +391,38 @@ export default function Index() {
           <ThemedView style={[styles.band, { backgroundColor: theme.primary }]}>
             <ThemedView style={[styles.storyInner, styles.devSection]}>
               <ThemedView style={styles.devIntro}>
-                <ThemedView style={[styles.devAvatar, { backgroundColor: theme.accent }]}>
-                  <Ionicons name="tennisball" size={44} color={theme.primary} />
+                {/* Profile header: badge + big name + role, so who built
+                    this is the first thing you read in the section. */}
+                <ThemedView style={styles.devProfile}>
+                  <ThemedView
+                    style={[
+                      styles.devAvatar,
+                      wide && styles.devAvatarWide,
+                      { backgroundColor: theme.accent, borderColor: 'rgba(255,255,255,0.25)' },
+                    ]}
+                  >
+                    <Ionicons name="tennisball" size={wide ? 52 : 40} color={theme.primary} />
+                  </ThemedView>
+                  <ThemedView style={styles.devProfileText}>
+                    <ThemedText
+                      type="smallBold"
+                      style={[styles.devEyebrow, { color: theme.primaryText }]}
+                    >
+                      THE DEVELOPER
+                    </ThemedText>
+                    <ThemedText
+                      style={[styles.devName, wide && styles.devNameWide, { color: theme.accent }]}
+                    >
+                      Joshua Hsu
+                    </ThemedText>
+                    <ThemedText style={[styles.devRole, { color: theme.primaryText }]}>
+                      Junior tennis player · Student developer
+                    </ThemedText>
+                  </ThemedView>
                 </ThemedView>
+                <ThemedView style={[styles.devDivider, { backgroundColor: 'rgba(255,255,255,0.18)' }]} />
                 <ThemedText
-                  type="smallBold"
-                  style={[styles.devEyebrow, { color: theme.accent }]}
-                >
-                  JOSHUA HSU · THE DEVELOPER
-                </ThemedText>
-                <ThemedText
-                  style={[styles.devName, wide && styles.devNameWide, { color: theme.primaryText }]}
+                  style={[styles.devHeading, wide && styles.devHeadingWide, { color: theme.primaryText }]}
                 >
                   From Tennis Player to Student Developer
                 </ThemedText>
@@ -871,17 +892,23 @@ const styles = StyleSheet.create({
   devIntro: { flexGrow: 1, flexShrink: 1, flexBasis: 380, gap: Spacing.two },
   devFacts: { flexGrow: 1, flexShrink: 1, flexBasis: 380, gap: Spacing.three },
   devFactCard: { padding: Spacing.three, gap: Spacing.one },
+  devProfile: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  devProfileText: { flexShrink: 1, gap: 2 },
   devAvatar: {
-    width: 84,
-    height: 84,
+    width: 80,
+    height: 80,
     borderRadius: Radius.pill,
+    borderWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.one,
   },
-  devEyebrow: { letterSpacing: 1.5, fontSize: 13 },
+  devAvatarWide: { width: 108, height: 108 },
+  devEyebrow: { letterSpacing: 2, fontSize: 13, opacity: 0.75 },
   devName: { fontFamily: BrandFonts.displayExtraBold, fontSize: 36, lineHeight: 42 },
-  devNameWide: { fontSize: 46, lineHeight: 54 },
+  devNameWide: { fontSize: 64, lineHeight: 70 },
+  devDivider: { height: 1, alignSelf: 'stretch', marginVertical: Spacing.two },
+  devHeading: { fontFamily: BrandFonts.displayBold, fontSize: 26, lineHeight: 32 },
+  devHeadingWide: { fontSize: 32, lineHeight: 40 },
   devGoal: { fontFamily: BrandFonts.bodyBold, opacity: 1 },
   sampleHeader: {
     flexDirection: 'row',
