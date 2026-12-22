@@ -36,6 +36,36 @@ import { supabase } from '@/lib/supabase';
 
 const MATCHES_STAT_THRESHOLD = 50;
 
+const SITE_URL = 'https://www.matchmindtennis.com/';
+
+const STRUCTURED_DATA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}#website`,
+      url: SITE_URL,
+      name: 'MatchMind',
+      alternateName: ['MatchMind Tennis', 'matchmindtennis.com'],
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'MatchMind',
+      url: SITE_URL,
+      applicationCategory: 'SportsApplication',
+      operatingSystem: 'Web, iOS',
+      description:
+        'A tennis match journal for junior players: log matches by typing or talking, scout opponents, and get AI-generated game plans and practice plans.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: {
+        '@type': 'Person',
+        name: 'Joshua Hsu',
+        description: 'Junior tennis player and student developer',
+      },
+    },
+  ],
+});
+
 // This is the first thing anyone sees at matchmindtennis.com now — signed
 // in or not. A signed-in player gets a "Go to your matches" shortcut
 // instead of getting silently redirected past the page every time; a
@@ -190,11 +220,28 @@ export default function Index() {
   return (
     <>
       <Head>
-        <title>MatchMind — Tennis match journal &amp; AI practice plans</title>
+        <title>MatchMind Tennis — Match journal &amp; AI practice plans</title>
         <meta
           name="description"
-          content="Log your tennis matches by typing or talking, scout your opponents, and get AI-generated practice plans built from your own playstyle and match history."
+          content="MatchMind is a tennis match journal for junior players: log matches by typing or talking, scout opponents, and get AI game plans built from your own playstyle and match history."
         />
+        {/* One canonical address (www) so Google doesn't split ranking
+            between matchmindtennis.com and www.matchmindtennis.com. */}
+        <link rel="canonical" href={SITE_URL} />
+        {/* Link previews (iMessage, Instagram, Discord, etc.). */}
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="MatchMind" />
+        <meta property="og:url" content={SITE_URL} />
+        <meta property="og:title" content="MatchMind Tennis — Match journal & AI practice plans" />
+        <meta
+          property="og:description"
+          content="Log your tennis matches, scout your opponents, and get AI game plans for your next match."
+        />
+        <meta property="og:image" content={`${SITE_URL}apple-touch-icon.png`} />
+        <meta name="twitter:card" content="summary" />
+        {/* Structured data: tells Google the site's name is "MatchMind"
+            (used for the site name shown in results) and what it is. */}
+        <script type="application/ld+json">{STRUCTURED_DATA}</script>
       </Head>
       <SafeAreaView
         style={[styles.safeArea, { backgroundColor: theme.background }]}

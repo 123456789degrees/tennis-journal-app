@@ -21,7 +21,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <title>MatchMind — Tennis match journal &amp; AI practice plans</title>
+        <title>MatchMind Tennis — Match journal &amp; AI practice plans</title>
         <meta
           name="description"
           content="Log your tennis matches by typing or talking, scout your opponents, and get AI-generated practice plans built from your own playstyle and match history."
